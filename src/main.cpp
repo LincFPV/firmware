@@ -81,6 +81,10 @@ NRF52Bluetooth *nrf52Bluetooth = nullptr;
 LinuxBluetooth *linuxBluetooth = nullptr;
 #endif
 
+#ifdef MESHTASTIC_PICOW_BLE
+PicoWBluetooth *picowBluetooth = nullptr;
+#endif
+
 #ifdef MESHTASTIC_ENABLE_APPROTECT
 #include "security/APProtect.h"
 #endif
@@ -1382,10 +1386,10 @@ extern meshtastic_DeviceMetadata getDeviceMetadata()
     deviceMetadata.excluded_modules |= meshtastic_ExcludedModules_RANGETEST_CONFIG;
 
 // No bluetooth on these targets (yet):
-// Pico W / 2W may get it at some point
 // ESP32-C6 is excluded because we don't have a working bluetooth stack integrated yet.
-// Portduino only has BLE when built against BlueZ/sdbus-c++, so it falls out via !HAS_BLUETOOTH.
-#if defined(ARCH_RP2040) || defined(ARCH_STM32) || defined(CONFIG_IDF_TARGET_ESP32C6) || !HAS_BLUETOOTH
+// Portduino only has BLE when built against BlueZ/sdbus-c++, and RP2040/RP2350 only in envs that link BTstack
+// (the Pico W), so both fall out via !HAS_BLUETOOTH.
+#if defined(ARCH_STM32) || defined(CONFIG_IDF_TARGET_ESP32C6) || !HAS_BLUETOOTH
     deviceMetadata.excluded_modules |= meshtastic_ExcludedModules_BLUETOOTH_CONFIG;
 #endif
 

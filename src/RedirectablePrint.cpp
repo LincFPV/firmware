@@ -249,6 +249,8 @@ void RedirectablePrint::log_to_ble(const char *logLevel, const char *format, va_
         isBleConnected = nrf52Bluetooth != nullptr && nrf52Bluetooth->isConnected();
 #elif defined(MESHTASTIC_LINUX_BLE)
         isBleConnected = linuxBluetooth != nullptr && linuxBluetooth->isEnabled() && linuxBluetooth->isConnected();
+#elif defined(MESHTASTIC_PICOW_BLE)
+        isBleConnected = picowBluetooth != nullptr && picowBluetooth->isEnabled() && picowBluetooth->isConnected();
 #endif
         if (isBleConnected) {
             auto thread = concurrency::OSThread::currentThread;
@@ -268,6 +270,8 @@ void RedirectablePrint::log_to_ble(const char *logLevel, const char *format, va_
             nrf52Bluetooth->sendLog(buffer.get(), size);
 #elif defined(MESHTASTIC_LINUX_BLE)
             linuxBluetooth->sendLog(buffer.get(), size);
+#elif defined(MESHTASTIC_PICOW_BLE)
+            picowBluetooth->sendLog(buffer.get(), size);
 #endif
         }
     }

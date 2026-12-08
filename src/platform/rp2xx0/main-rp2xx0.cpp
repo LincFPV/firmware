@@ -1,4 +1,5 @@
 #include "HardwareRNG.h"
+#include "PicoWBluetooth.h"
 #include "configuration.h"
 #include "hardware/xosc.h"
 #include <assert.h>
@@ -9,6 +10,11 @@
 #include <pico/stdlib.h>
 #include <pico/unique_id.h>
 #include <tusb.h>
+
+#ifdef MESHTASTIC_PICOW_BLE
+#include "main.h"
+#include "mesh/NodeDB.h"
+#endif
 
 // TinyUSB's flush only queues the next USB packet, so a reset straight after it drops the rest of the CDC FIFO.
 // Wait, bounded, for the FIFO to drain. The USB task runs from an IRQ, so skip the wait inside an exception.
@@ -107,12 +113,35 @@ void cpuDeepSleep(uint32_t msecs)
 
 void setBluetoothEnable(bool enable)
 {
-    // not needed
+#ifdef MESHTASTIC_PICOW_BLE
+    // Off only stops advertising (PowerFSM serial state); a connected phone stays connected
+    if (!enable) {
+        if (picowBluetooth)
+            picowBluetooth->shutdown();
+        return;
+    }
+    // A plain Pico running the Pico W build has no CYW43 radio, so BTstack never started
+    if (!config.bluetooth.enabled || !rp2040.isPicoW())
+        return;
+    if (!picowBluetooth) {
+        picowBluetooth = new PicoWBluetooth();
+        picowBluetooth->setup();
+    } else {
+        picowBluetooth->resumeAdvertising();
+    }
+#else
+    (void)enable;
+#endif
 }
 
 void updateBatteryLevel(uint8_t level)
 {
-    // not needed
+#ifdef MESHTASTIC_PICOW_BLE
+    if (picowBluetooth)
+        picowBluetooth->setBatteryLevel(level);
+#else
+    (void)level;
+#endif
 }
 
 void getMacAddr(uint8_t *dmac)
@@ -129,7 +158,12 @@ void getMacAddr(uint8_t *dmac)
 
 bool getBluetoothAddr(uint8_t *addr)
 {
+#ifdef MESHTASTIC_PICOW_BLE
+    return PicoWBluetooth::getAddress(addr);
+#else
+    (void)addr;
     return false;
+#endif
 }
 
 bool getDeviceId(uint8_t *deviceId)

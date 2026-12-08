@@ -20,6 +20,11 @@
 #ifndef HAS_RADIO
 #define HAS_RADIO 1
 #endif
+// The Pico W env links arduino-pico's BTstack (-DPIO_FRAMEWORK_ARDUINO_ENABLE_BLUETOOTH, which defines ENABLE_BLE);
+// PicoWBluetooth runs the Meshtastic BLE service on it.
+#if defined(ENABLE_BLE) && !defined(HAS_BLUETOOTH)
+#define HAS_BLUETOOTH 1
+#endif
 
 #if defined(RPI_PICO)
 #define HW_VENDOR meshtastic_HardwareModel_RPI_PICO

@@ -1151,6 +1151,10 @@ bool NodeDB::factoryReset(bool eraseBleBonds)
             LOG_WARN("BLE off, host bluetooth bonds left in place");
         }
 #endif
+#ifdef MESHTASTIC_PICOW_BLE
+        LOG_INFO("Clear bluetooth bonds");
+        PicoWBluetooth::clearBonds();
+#endif
     }
     return true;
 }

@@ -1799,6 +1799,11 @@ void AdminModule::handleGetDeviceConnectionStatus(const meshtastic_MeshPacket &r
         conn.bluetooth.is_connected = linuxBluetooth->isConnected();
         conn.bluetooth.rssi = linuxBluetooth->getRssi();
     }
+#elif defined(MESHTASTIC_PICOW_BLE)
+    if (config.bluetooth.enabled && picowBluetooth) {
+        conn.bluetooth.is_connected = picowBluetooth->isConnected();
+        conn.bluetooth.rssi = picowBluetooth->getRssi();
+    }
 #endif
 #endif
     conn.has_serial = true; // No serial-less devices
@@ -2516,6 +2521,9 @@ void disableBluetooth()
 #elif defined(MESHTASTIC_LINUX_BLE)
     if (linuxBluetooth)
         linuxBluetooth->deinit();
+#elif defined(MESHTASTIC_PICOW_BLE)
+    if (picowBluetooth)
+        picowBluetooth->deinit();
 #endif
 #endif
 }

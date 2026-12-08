@@ -26,6 +26,12 @@ extern NRF52Bluetooth *nrf52Bluetooth;
 extern LinuxBluetooth *linuxBluetooth;
 #endif
 #endif
+#ifdef ARCH_RP2040
+#include "platform/rp2xx0/PicoWBluetooth.h" // self-guards; defines MESHTASTIC_PICOW_BLE when the env links BTstack
+#ifdef MESHTASTIC_PICOW_BLE
+extern PicoWBluetooth *picowBluetooth;
+#endif
+#endif
 #if !MESHTASTIC_EXCLUDE_I2C
 #include "detect/ScanI2CTwoWire.h"
 #endif
